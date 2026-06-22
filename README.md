@@ -1,56 +1,69 @@
-# Welcome to your Expo app 👋
+# Accommodation Tracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal React Native (Expo) app for tracking room rentals while house-hunting: save rooms with full details, score and rank them, and plan an optimized physical-viewing route on a map.
+
+## Features
+
+- **CRUD rooms** with rich details: type, location, contact (WhatsApp/FB/phone), room/unit details, fees, parking, tenants & toilet-sharing, viewing status, appointment, and a manual `0-100` score.
+- **Home** — top-3 rooms by score in a grid, plus an "Others" tile and a "Start Physical Viewing" button.
+- **Leaderboard** (`Saved Rooms`) — filter (type, status, aircond, parking, search) and sort (score, rent, travel time, newest).
+- **Details** — all saved fields with quick actions (Call, WhatsApp, Facebook) and Edit.
+- **Address search** via OpenStreetMap **Nominatim** (runs only when you press *Search*; selected coordinates are cached to the DB).
+- **Auto travel distance/time** to your workplace via **OSRM** (cached in SQLite; recalculated only when the room or workplace coordinates change; falls back to the cached value when offline).
+- **Physical Viewing** — multi-select rooms, choose start/end, and get an OSRM-optimized route drawn on a Leaflet/OpenStreetMap map.
+- **Offline-friendly** — all saved rooms and their cached travel data work without a connection.
+
+## Tech stack
+
+- Expo SDK 56 + React Native + TypeScript, `expo-router` (file-based routing)
+- `expo-sqlite` (local on-device database; see `src/db/`)
+- `react-native-webview` + Leaflet (map rendering, no API key)
+- OpenStreetMap Nominatim (geocoding) + OSRM (routing) — all keyless
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open in **Expo Go** (scan the QR) or an Android/iOS emulator. Everything used here runs in Expo Go — no custom dev build required.
 
-### Other setup steps
+### First-time setup in the app
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. Open **Workplace** (Settings) and search/set your workplace location — this is the destination for travel times.
+2. Add rooms via **Add Room**; use **Address search** to set coordinates.
+3. Travel distance/time is computed automatically on the room's details screen.
 
-## Learn more
+## Project structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+src/
+  app/                 # expo-router screens
+    index.tsx          # Home (top-3 grid)
+    rooms.tsx          # Leaderboard (filter/sort)
+    viewing.tsx        # Physical viewing map + route
+    settings.tsx       # Workplace location
+    room/[id].tsx      # Details
+    room/new.tsx       # Add
+    room/edit/[id].tsx # Edit
+  components/           # RoomForm, LocationPicker, MapView, RoomListItem, form/Fields
+  db/                  # schema (migrations), rooms (CRUD), settings, types
+  services/            # geocode (Nominatim), routing (OSRM), http
+  lib/                 # travel (cache logic), format, contact
+  config.ts            # service base URLs + DB name
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Important: public service usage
 
-## Join the community
+This app uses the **public** Nominatim and OSRM demo servers, which are intended for **light, personal usage only** and are rate-limited:
 
-Join our community of developers creating universal apps.
+- **Nominatim** geocoding runs only when you tap *Search* (no as-you-type autocomplete), per its usage policy.
+- **OSRM** travel/route calls are cached and only re-run when coordinates change.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+If you use this app heavily (or share it), please **self-host** Nominatim/OSRM or switch to a paid provider, and update the URLs in `src/config.ts`. Heavy automated use of the public endpoints can get you rate-limited or blocked.
+
+## Notes
+
+- Local data lives in an on-device SQLite database; there is no cloud sync or backup.
+- The map and travel/route features require an internet connection; saved room data is available offline.

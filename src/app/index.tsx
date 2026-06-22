@@ -1,98 +1,130 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link, router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ScoreBadge } from '@/components/RoomListItem';
+import { PrimaryButton } from '@/components/form/Fields';
+import { Spacing } from '@/constants/theme';
+import { countRooms, getTopRooms } from '@/db/rooms';
+import type { Room } from '@/db/types';
+import { useTheme } from '@/hooks/use-theme';
+import { formatMoney } from '@/lib/format';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function HomeScreen() {
+  const db = useSQLiteContext();
+  const theme = useTheme();
+  const [top, setTop] = React.useState<Room[]>([]);
+  const [total, setTotal] = React.useState(0);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      (async () => {
+        const [rooms, count] = await Promise.all([getTopRooms(db, 3), countRooms(db)]);
+        if (!active) return;
+        setTop(rooms);
+        setTotal(count);
+      })();
+      return () => {
+        active = false;
+      };
+    }, [db])
+  );
+
+  const othersCount = Math.max(0, total - top.length);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.container}>
+      <Text style={[styles.title, { color: theme.text }]}>Top rooms</Text>
+      <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+        {total === 0 ? 'No rooms yet — add your first one.' : `${total} room${total === 1 ? '' : 's'} saved`}
+      </Text>
+
+      <View style={styles.grid}>
+        {[0, 1, 2].map((idx) => {
+          const room = top[idx];
+          if (!room) return <EmptyTile key={idx} />;
+          return <TopTile key={room.id} room={room} rank={idx + 1} />;
+        })}
+        <OthersTile count={othersCount} />
+      </View>
+
+      <View style={styles.actions}>
+        <PrimaryButton title="Start Physical Viewing" onPress={() => router.push('/viewing')} />
+        <PrimaryButton title="Add a room" variant="secondary" onPress={() => router.push('/room/new')} />
+        <PrimaryButton title="Set workplace" variant="secondary" onPress={() => router.push('/settings')} />
+      </View>
+    </ScrollView>
   );
 }
 
-export default function HomeScreen() {
+function TopTile({ room, rank }: { room: Room; rank: number }) {
+  const theme = useTheme();
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <Link href={{ pathname: '/room/[id]', params: { id: String(room.id) } }} asChild>
+      <Pressable style={[styles.tile, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+        <View style={styles.tileTop}>
+          <Text style={[styles.rank, { color: theme.textSecondary }]}>#{rank}</Text>
+          <ScoreBadge score={room.score} size={36} />
+        </View>
+        <Text style={[styles.tileTitle, { color: theme.text }]} numberOfLines={2}>
+          {room.title}
+        </Text>
+        <Text style={[styles.tileMeta, { color: theme.textSecondary }]} numberOfLines={1}>
+          {formatMoney(room.rentalFee)} / mo
+        </Text>
+      </Pressable>
+    </Link>
+  );
+}
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+function OthersTile({ count }: { count: number }) {
+  const theme = useTheme();
+  return (
+    <Link href="/rooms" asChild>
+      <Pressable style={[styles.tile, { backgroundColor: theme.tint, borderColor: theme.tint }]}>
+        <Text style={styles.othersTitle}>Others</Text>
+        <Text style={styles.othersMeta}>
+          {count} more room{count === 1 ? '' : 's'}
+        </Text>
+        <Text style={styles.othersMeta}>View all →</Text>
+      </Pressable>
+    </Link>
+  );
+}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+function EmptyTile() {
+  const theme = useTheme();
+  return (
+    <Link href="/room/new" asChild>
+      <Pressable
+        style={[styles.tile, styles.emptyTile, { borderColor: theme.border, backgroundColor: theme.background }]}>
+        <Text style={{ color: theme.textSecondary }}>+ Add room</Text>
+      </Pressable>
+    </Link>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  container: { padding: Spacing.three, gap: Spacing.two },
+  title: { fontSize: 26, fontWeight: '800' },
+  subtitle: { fontSize: 14, marginBottom: Spacing.two },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  tile: {
+    width: '48%',
+    minHeight: 120,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: Spacing.three,
+    gap: Spacing.one,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  emptyTile: { alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed' },
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rank: { fontSize: 14, fontWeight: '700' },
+  tileTitle: { fontSize: 15, fontWeight: '700', marginTop: Spacing.one },
+  tileMeta: { fontSize: 13 },
+  othersTitle: { color: '#fff', fontSize: 18, fontWeight: '800', marginTop: Spacing.three },
+  othersMeta: { color: '#fff', fontSize: 13, opacity: 0.95 },
+  actions: { gap: Spacing.two, marginTop: Spacing.four },
 });
