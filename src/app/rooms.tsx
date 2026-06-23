@@ -5,7 +5,7 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { RoomListItem } from '@/components/RoomListItem';
 import { ChipSelect } from '@/components/form/Fields';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { listRooms, type ListOptions } from '@/db/rooms';
 import { ROOM_TYPES, VIEWING_STATUS_LABELS, VIEWING_STATUSES, type Room } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -65,7 +65,7 @@ export default function RoomsScreen() {
         <Pressable
           onPress={() => setShowFilters((s) => !s)}
           style={[styles.filterBtn, { borderColor: theme.border }]}>
-          <Text style={{ color: theme.tint, fontWeight: '600' }}>{showFilters ? 'Hide' : 'Filters'}</Text>
+          <Text style={{ color: theme.accent, fontWeight: '600' }}>{showFilters ? 'Hide' : 'Filters'}</Text>
         </Pressable>
       </View>
 
@@ -80,7 +80,7 @@ export default function RoomsScreen() {
                 styles.sortChip,
                 { borderColor: active ? theme.tint : theme.border, backgroundColor: active ? theme.tint : 'transparent' },
               ]}>
-              <Text style={{ color: active ? '#fff' : theme.text, fontSize: 13 }}>
+              <Text style={{ color: active ? theme.accent : theme.text, fontSize: 13, fontFamily: Fonts?.mono }}>
                 {s.label}
                 {active ? (options.sortDir === 'ASC' ? ' ↑' : ' ↓') : ''}
               </Text>
@@ -132,7 +132,7 @@ export default function RoomsScreen() {
           <View style={styles.empty}>
             <Text style={{ color: theme.textSecondary, marginBottom: Spacing.two }}>No rooms match.</Text>
             <Pressable onPress={() => router.push('/room/new')}>
-              <Text style={{ color: theme.tint, fontWeight: '600' }}>+ Add a room</Text>
+              <Text style={{ color: theme.accent, fontWeight: '600' }}>+ Add a room</Text>
             </Pressable>
           </View>
         }
@@ -150,7 +150,7 @@ function FilterToggle({ label, active, onPress }: { label: string; active: boole
         styles.sortChip,
         { borderColor: active ? theme.tint : theme.border, backgroundColor: active ? theme.tint : 'transparent' },
       ]}>
-      <Text style={{ color: active ? '#fff' : theme.text, fontSize: 13 }}>{label}</Text>
+      <Text style={{ color: active ? theme.accent : theme.text, fontSize: 13, fontFamily: Fonts?.mono }}>{label}</Text>
     </Pressable>
   );
 }

@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import type { Room } from '@/db/types';
 import { VIEWING_STATUS_LABELS } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -44,7 +44,7 @@ export function RoomListItem({ room, rank }: { room: Room; rank?: number }) {
               ? `  ·  ${formatDuration(room.travelTimeMin)} (${formatDistance(room.travelDistanceKm)})`
               : ''}
           </Text>
-          <Text style={[styles.status, { color: theme.tint }]} numberOfLines={1}>
+          <Text style={[styles.status, { color: theme.accent }]} numberOfLines={1}>
             {VIEWING_STATUS_LABELS[room.viewingStatus]}
           </Text>
         </View>
@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: 2 },
   title: { fontSize: 16, fontWeight: '700' },
   meta: { fontSize: 13 },
-  status: { fontSize: 12, fontWeight: '600', marginTop: 2 },
+  status: { fontSize: 12, fontWeight: '600', marginTop: 2, fontFamily: Fonts?.mono, letterSpacing: 0.5 },
   badge: { alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#fff', fontWeight: '800' },
-  badgeLabel: { color: '#fff', fontSize: 9, marginTop: -2, opacity: 0.9 },
+  badgeLabel: { color: '#fff', fontSize: 9, marginTop: -2, opacity: 0.9, fontFamily: Fonts?.mono },
 });

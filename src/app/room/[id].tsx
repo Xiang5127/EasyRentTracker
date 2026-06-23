@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 
 import { ScoreBadge } from '@/components/RoomListItem';
 import { PrimaryButton } from '@/components/form/Fields';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { getRoom } from '@/db/rooms';
 import { VIEWING_STATUS_LABELS, type Room } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -68,7 +68,7 @@ export default function RoomDetailsScreen() {
           <Text style={{ color: theme.textSecondary }}>
             {[room.type, room.condoName].filter(Boolean).join(' · ') || 'No type set'}
           </Text>
-          <Text style={[styles.status, { color: theme.tint }]}>
+          <Text style={[styles.status, { color: theme.accent }]}>
             {VIEWING_STATUS_LABELS[room.viewingStatus]}
             {room.viewingDate ? ` · ${room.viewingDate}` : ''}
           </Text>
@@ -157,8 +157,8 @@ function QuickActions({ room }: { room: Room }) {
         <Pressable
           key={a.label}
           onPress={a.onPress}
-          style={[styles.actionBtn, { borderColor: theme.tint }]}>
-          <Text style={{ color: theme.tint, fontWeight: '600' }}>{a.label}</Text>
+          style={[styles.actionBtn, { borderColor: theme.accent }]}>
+          <Text style={{ color: theme.accent, fontWeight: '600', fontFamily: Fonts?.mono }}>{a.label}</Text>
         </Pressable>
       ))}
     </View>
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.six },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.three },
   title: { fontSize: 24, fontWeight: '800' },
-  status: { fontSize: 13, fontWeight: '600', marginTop: Spacing.one },
+  status: { fontSize: 13, fontWeight: '600', marginTop: Spacing.one, fontFamily: Fonts?.mono, letterSpacing: 0.5 },
   actionsRow: { flexDirection: 'row', gap: Spacing.two },
   actionBtn: {
     borderWidth: 1,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   section: { borderWidth: 1, borderRadius: 14, padding: Spacing.three, gap: Spacing.one },
-  sectionTitle: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionTitle: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, fontFamily: Fonts?.mono },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three, paddingVertical: 2 },
   rowLabel: { fontSize: 14, flexShrink: 0 },
   rowValue: { fontSize: 14, flex: 1, textAlign: 'right' },

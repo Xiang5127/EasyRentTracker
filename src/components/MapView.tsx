@@ -34,7 +34,7 @@ function buildHtml(markers: MapMarker[], route: [number, number][]): string {
     L.tileLayer('${OSM_TILE_URL}', { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
     var pts = [];
     markers.forEach(function (m) {
-      var color = m.kind === 'start' ? '#30A46C' : (m.kind === 'end' ? '#E5484D' : '#208AEF');
+      var color = m.kind === 'start' ? '#30A46C' : (m.kind === 'end' ? '#BA1A1A' : '#49CBEB');
       var label = (m.order != null ? m.order : '');
       var html = '<div style="background:' + color + ';color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.4)">' + label + '</div>';
       var icon = L.divIcon({ html: html, className: '', iconSize: [28, 28], iconAnchor: [14, 14] });
@@ -42,7 +42,7 @@ function buildHtml(markers: MapMarker[], route: [number, number][]): string {
       pts.push([m.lat, m.lng]);
     });
     if (route && route.length) {
-      L.polyline(route, { color: '#208AEF', weight: 4, opacity: 0.85 }).addTo(map);
+      L.polyline(route, { color: '#49CBEB', weight: 4, opacity: 0.85 }).addTo(map);
     }
     if (pts.length === 1) {
       map.setView(pts[0], 15);

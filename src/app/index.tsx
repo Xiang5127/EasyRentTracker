@@ -5,8 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScoreBadge } from '@/components/RoomListItem';
 import { PrimaryButton } from '@/components/form/Fields';
-import { Spacing } from '@/constants/theme';
-import { countRooms, getTopRooms } from '@/db/rooms';
+import { Fonts, Spacing } from '@/constants/theme';
+import { countRooms, listRooms } from '@/db/rooms';
 import type { Room } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMoney } from '@/lib/format';
@@ -21,7 +21,7 @@ export default function HomeScreen() {
     React.useCallback(() => {
       let active = true;
       (async () => {
-        const [rooms, count] = await Promise.all([getTopRooms(db, 3), countRooms(db)]);
+        const [rooms, count] = await Promise.all([listRooms(db, { limit: 3 }), countRooms(db)]);
         if (!active) return;
         setTop(rooms);
         setTotal(count);
@@ -63,15 +63,15 @@ function TopTile({ room, rank }: { room: Room; rank: number }) {
   const theme = useTheme();
   return (
     <Link href={{ pathname: '/room/[id]', params: { id: String(room.id) } }} asChild>
-      <Pressable style={[styles.tile, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
+      <Pressable style={[styles.tile, { backgroundColor: theme.tint, borderColor: theme.tint }]}>
         <View style={styles.tileTop}>
-          <Text style={[styles.rank, { color: theme.textSecondary }]}>#{rank}</Text>
+          <Text style={[styles.rank, { color: theme.accent }]}>#{rank}</Text>
           <ScoreBadge score={room.score} size={36} />
         </View>
-        <Text style={[styles.tileTitle, { color: theme.text }]} numberOfLines={2}>
+        <Text style={[styles.tileTitle, { color: '#fff' }]} numberOfLines={2}>
           {room.title}
         </Text>
-        <Text style={[styles.tileMeta, { color: theme.textSecondary }]} numberOfLines={1}>
+        <Text style={[styles.tileMeta, { color: 'rgba(255,255,255,0.7)' }]} numberOfLines={1}>
           {formatMoney(room.rentalFee)} / mo
         </Text>
       </Pressable>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   emptyTile: { alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed' },
   tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rank: { fontSize: 14, fontWeight: '700' },
+  rank: { fontSize: 14, fontWeight: '700', fontFamily: Fonts?.mono, letterSpacing: 0.5 },
   tileTitle: { fontSize: 15, fontWeight: '700', marginTop: Spacing.one },
   tileMeta: { fontSize: 13 },
   othersTitle: { color: '#fff', fontSize: 18, fontWeight: '800', marginTop: Spacing.three },

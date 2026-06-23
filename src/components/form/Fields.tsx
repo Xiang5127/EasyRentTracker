@@ -10,7 +10,7 @@ import {
     View,
 } from 'react-native';
 
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function Field({
@@ -128,7 +128,7 @@ export function Toggle({
   return (
     <View style={styles.toggleRow}>
       <Text style={[styles.toggleLabel, { color: theme.text }]}>{label}</Text>
-      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: theme.tint }} />
+      <Switch value={value} onValueChange={onValueChange} trackColor={{ true: theme.accent }} />
     </View>
   );
 }
@@ -165,7 +165,7 @@ export function ChipSelect<T extends string>({
                   backgroundColor: selected ? theme.tint : theme.background,
                 },
               ]}>
-              <Text style={{ color: selected ? '#fff' : theme.text, fontSize: 14 }}>
+              <Text style={{ color: selected ? theme.accent : theme.text, fontSize: 14, fontFamily: Fonts?.mono }}>
                 {getLabel ? getLabel(opt) : opt}
               </Text>
             </Pressable>

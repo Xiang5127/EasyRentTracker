@@ -142,41 +142,19 @@ export interface RoomRow {
 }
 
 export function roomToInput(r: Room): RoomInput {
-  return {
-    title: r.title,
-    type: r.type,
-    condoName: r.condoName,
-    address: r.address,
-    lat: r.lat,
-    lng: r.lng,
-    contactName: r.contactName,
-    contactPhone: r.contactPhone,
-    contactFb: r.contactFb,
-    source: r.source,
-    bedSize: r.bedSize,
-    aircond: r.aircond,
-    furniture: r.furniture,
-    numRooms: r.numRooms,
-    numToilets: r.numToilets,
-    floorLevel: r.floorLevel,
-    hasLift: r.hasLift,
-    facilities: r.facilities,
-    rentalFee: r.rentalFee,
-    utilityIncluded: r.utilityIncluded,
-    utilityNotes: r.utilityNotes,
-    wifi: r.wifi,
-    parkingAvailable: r.parkingAvailable,
-    parkingIncluded: r.parkingIncluded,
-    parkingFee: r.parkingFee,
-    numTenants: r.numTenants,
-    tenantsInfo: r.tenantsInfo,
-    toiletSharePeople: r.toiletSharePeople,
-    shareLayout: r.shareLayout,
-    score: r.score,
-    viewingStatus: r.viewingStatus,
-    viewingDate: r.viewingDate,
-    notes: r.notes,
-  };
+  const {
+    id,
+    createdAt,
+    updatedAt,
+    travelDistanceKm,
+    travelTimeMin,
+    travelSrcLat,
+    travelSrcLng,
+    travelWorkLat,
+    travelWorkLng,
+    ...input
+  } = r;
+  return input;
 }
 
 export function emptyRoomInput(): RoomInput {

@@ -7,29 +7,23 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+const palette = {
+  text: '#1A1C1E', // on-surface — headlines/body primary
+  background: '#F9F9FC', // serene off-white canvas
+  backgroundElement: '#EDEEF1', // surface-container — inputs, light cards
+  backgroundSelected: '#E2E2E5', // surface-container-highest
+  textSecondary: '#444748', // on-surface-variant — body/meta
+  tint: '#121212', // structural black — primary buttons, contract zones
+  accent: '#49CBEB', // vibrant accent — signals, selection, interactive only
+  border: '#E1E1E6', // 1px outline
+  danger: '#BA1A1A', // error
+  success: '#30A46C', // ponytail: DESIGN has no success token; keep existing green for map/coords states
+} as const;
+
+// ponytail: DESIGN.md defines one light "High-Contrast Serene" theme; both schemes use it so the look stays consistent regardless of the device setting.
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    tint: '#208AEF',
-    border: '#D7D9DE',
-    danger: '#E5484D',
-    success: '#30A46C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    tint: '#3C87F7',
-    border: '#2A2C30',
-    danger: '#FF6369',
-    success: '#3DD68C',
-  },
+  light: palette,
+  dark: palette,
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;

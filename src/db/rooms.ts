@@ -1,16 +1,16 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type {
-  ContactSource,
-  Room,
-  RoomInput,
-  RoomRow,
-  RoomType,
-  ViewingStatus,
+    ContactSource,
+    Room,
+    RoomInput,
+    RoomRow,
+    RoomType,
+    ViewingStatus,
 } from './types';
 
 const b = (v: number): boolean => v === 1;
-const i = (v: boolean): number => (v ? 1 : 0);
+const bit = (v: boolean): number => (v ? 1 : 0);
 
 export function rowToRoom(r: RoomRow): Room {
   return {
@@ -59,91 +59,58 @@ export function rowToRoom(r: RoomRow): Room {
   };
 }
 
-/** Column order shared by INSERT/UPDATE for the editable fields. */
-const EDITABLE_COLUMNS = [
-  'title',
-  'type',
-  'condo_name',
-  'address',
-  'lat',
-  'lng',
-  'contact_name',
-  'contact_phone',
-  'contact_fb',
-  'source',
-  'bed_size',
-  'aircond',
-  'furniture',
-  'num_rooms',
-  'num_toilets',
-  'floor_level',
-  'has_lift',
-  'facilities',
-  'rental_fee',
-  'utility_included',
-  'utility_notes',
-  'wifi',
-  'parking_available',
-  'parking_included',
-  'parking_fee',
-  'num_tenants',
-  'tenants_info',
-  'toilet_share_people',
-  'share_layout',
-  'score',
-  'viewing_status',
-  'viewing_date',
-  'notes',
-] as const;
+/** Column name + value extractor for each editable field (single source of truth). */
+const COLUMNS: { name: string; value: (r: RoomInput) => string | number | null }[] = [
+  { name: 'title', value: (r) => r.title },
+  { name: 'type', value: (r) => r.type },
+  { name: 'condo_name', value: (r) => r.condoName },
+  { name: 'address', value: (r) => r.address },
+  { name: 'lat', value: (r) => r.lat },
+  { name: 'lng', value: (r) => r.lng },
+  { name: 'contact_name', value: (r) => r.contactName },
+  { name: 'contact_phone', value: (r) => r.contactPhone },
+  { name: 'contact_fb', value: (r) => r.contactFb },
+  { name: 'source', value: (r) => r.source },
+  { name: 'bed_size', value: (r) => r.bedSize },
+  { name: 'aircond', value: (r) => bit(r.aircond) },
+  { name: 'furniture', value: (r) => r.furniture },
+  { name: 'num_rooms', value: (r) => r.numRooms },
+  { name: 'num_toilets', value: (r) => r.numToilets },
+  { name: 'floor_level', value: (r) => r.floorLevel },
+  { name: 'has_lift', value: (r) => bit(r.hasLift) },
+  { name: 'facilities', value: (r) => r.facilities },
+  { name: 'rental_fee', value: (r) => r.rentalFee },
+  { name: 'utility_included', value: (r) => bit(r.utilityIncluded) },
+  { name: 'utility_notes', value: (r) => r.utilityNotes },
+  { name: 'wifi', value: (r) => bit(r.wifi) },
+  { name: 'parking_available', value: (r) => bit(r.parkingAvailable) },
+  { name: 'parking_included', value: (r) => bit(r.parkingIncluded) },
+  { name: 'parking_fee', value: (r) => r.parkingFee },
+  { name: 'num_tenants', value: (r) => r.numTenants },
+  { name: 'tenants_info', value: (r) => r.tenantsInfo },
+  { name: 'toilet_share_people', value: (r) => r.toiletSharePeople },
+  { name: 'share_layout', value: (r) => r.shareLayout },
+  { name: 'score', value: (r) => r.score },
+  { name: 'viewing_status', value: (r) => r.viewingStatus },
+  { name: 'viewing_date', value: (r) => r.viewingDate },
+  { name: 'notes', value: (r) => r.notes },
+];
+
+const EDITABLE_COLUMNS = COLUMNS.map((c) => c.name);
 
 function editableValues(input: RoomInput): (string | number | null)[] {
-  return [
-    input.title,
-    input.type,
-    input.condoName,
-    input.address,
-    input.lat,
-    input.lng,
-    input.contactName,
-    input.contactPhone,
-    input.contactFb,
-    input.source,
-    input.bedSize,
-    i(input.aircond),
-    input.furniture,
-    input.numRooms,
-    input.numToilets,
-    input.floorLevel,
-    i(input.hasLift),
-    input.facilities,
-    input.rentalFee,
-    i(input.utilityIncluded),
-    input.utilityNotes,
-    i(input.wifi),
-    i(input.parkingAvailable),
-    i(input.parkingIncluded),
-    input.parkingFee,
-    input.numTenants,
-    input.tenantsInfo,
-    input.toiletSharePeople,
-    input.shareLayout,
-    input.score,
-    input.viewingStatus,
-    input.viewingDate,
-    input.notes,
-  ];
+  return COLUMNS.map((c) => c.value(input));
 }
 
 export interface ListOptions {
   type?: RoomType;
   status?: ViewingStatus;
-  maxRent?: number;
-  minScore?: number;
   aircond?: boolean;
   parkingAvailable?: boolean;
   search?: string;
   sortBy?: 'score' | 'rental_fee' | 'travel_time_min' | 'created_at';
   sortDir?: 'ASC' | 'DESC';
+  limit?: number;
 }
 
 export async function listRooms(db: SQLiteDatabase, opts: ListOptions = {}): Promise<Room[]> {
@@ -158,14 +125,6 @@ export async function listRooms(db: SQLiteDatabase, opts: ListOptions = {}): Pro
     where.push('viewing_status = ?');
     params.push(opts.status);
   }
-  if (typeof opts.maxRent === 'number') {
-    where.push('rental_fee IS NOT NULL AND rental_fee <= ?');
-    params.push(opts.maxRent);
-  }
-  if (typeof opts.minScore === 'number') {
-    where.push('score >= ?');
-    params.push(opts.minScore);
-  }
   if (opts.aircond) where.push('aircond = 1');
   if (opts.parkingAvailable) where.push('parking_available = 1');
   if (opts.search) {
@@ -177,17 +136,13 @@ export async function listRooms(db: SQLiteDatabase, opts: ListOptions = {}): Pro
   const sortBy = opts.sortBy ?? 'score';
   const sortDir = opts.sortDir ?? 'DESC';
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const sql = `SELECT * FROM rooms ${whereSql} ORDER BY ${sortBy} ${sortDir}, id DESC`;
+  let sql = `SELECT * FROM rooms ${whereSql} ORDER BY ${sortBy} ${sortDir}, id DESC`;
+  if (typeof opts.limit === 'number') {
+    sql += ' LIMIT ?';
+    params.push(opts.limit);
+  }
 
   const rows = await db.getAllAsync<RoomRow>(sql, params);
-  return rows.map(rowToRoom);
-}
-
-export async function getTopRooms(db: SQLiteDatabase, limit = 3): Promise<Room[]> {
-  const rows = await db.getAllAsync<RoomRow>(
-    'SELECT * FROM rooms ORDER BY score DESC, id DESC LIMIT ?',
-    [limit]
-  );
   return rows.map(rowToRoom);
 }
 

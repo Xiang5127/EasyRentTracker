@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { MapView, type MapMarker } from '@/components/MapView';
 import { PrimaryButton } from '@/components/form/Fields';
-import { Spacing } from '@/constants/theme';
+import { Fonts, Spacing } from '@/constants/theme';
 import { listRooms } from '@/db/rooms';
 import type { Room } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -146,9 +146,9 @@ export default function ViewingScreen() {
             onPress={() => toggle(r.id)}
             style={[
               styles.item,
-              { borderColor: isSel ? theme.tint : theme.border, backgroundColor: isSel ? theme.backgroundElement : theme.background },
+              { borderColor: isSel ? theme.accent : theme.border, backgroundColor: isSel ? theme.backgroundElement : theme.background },
             ]}>
-            <View style={[styles.checkbox, { borderColor: isSel ? theme.tint : theme.border, backgroundColor: isSel ? theme.tint : 'transparent' }]}>
+            <View style={[styles.checkbox, { borderColor: isSel ? theme.accent : theme.border, backgroundColor: isSel ? theme.accent : 'transparent' }]}>
               {isSel ? <Text style={styles.check}>✓</Text> : null}
             </View>
             <View style={{ flex: 1 }}>
@@ -215,7 +215,7 @@ function EndpointPicker({
               key={r.id}
               onPress={() => onChange(r.id)}
               style={[styles.chip, { borderColor: sel ? theme.tint : theme.border, backgroundColor: sel ? theme.tint : 'transparent' }]}>
-              <Text style={{ color: sel ? '#fff' : theme.text, fontSize: 13 }} numberOfLines={1}>
+              <Text style={{ color: sel ? theme.accent : theme.text, fontSize: 13, fontFamily: Fonts?.mono }} numberOfLines={1}>
                 {r.title}
               </Text>
             </Pressable>

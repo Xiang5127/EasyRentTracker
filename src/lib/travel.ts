@@ -13,12 +13,12 @@ function sameCoord(a: number | null, b: number | null): boolean {
   return a != null && b != null && Math.abs(a - b) < EPS;
 }
 
-export function hasCoords(room: Pick<Room, 'lat' | 'lng'>): boolean {
+function hasCoords(room: Pick<Room, 'lat' | 'lng'>): boolean {
   return typeof room.lat === 'number' && typeof room.lng === 'number';
 }
 
 /** True when the cached travel was computed from the room's current coords + workplace. */
-export function travelInputsUnchanged(room: Room, wp: Workplace): boolean {
+function travelInputsUnchanged(room: Room, wp: Workplace): boolean {
   return (
     room.travelDistanceKm != null &&
     room.travelTimeMin != null &&
